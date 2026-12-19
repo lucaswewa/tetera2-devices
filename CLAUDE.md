@@ -40,19 +40,32 @@
 
 ## Checks
 
-[ADR-0006](https://github.com/lucaswewa/tetera2/blob/main/docs/adr/0006-local-ci-and-releases.md). `cargo xtask gate`, `ci` and `release` come in D0.2, as tetera2 has them; this section then says how to run them. Until then:
+[ADR-0006](https://github.com/lucaswewa/tetera2/blob/main/docs/adr/0006-local-ci-and-releases.md). The two commands run the same checks: nothing from a local checkout in `Cargo.lock`, formatting, clippy, the tests and cargo-deny.
 
-- **Before each commit,** run the gate's checks by hand, on the working tree:
+- **Before each commit,** on the working tree; it stops at the first failure:
 
   ```powershell
-  cargo fmt --all --check
-  cargo clippy --workspace --all-targets --locked -- -D warnings
-  cargo test --workspace --locked
-  cargo deny --locked --log-level error check
+  cargo xtask gate
   ```
 
-- **In the pull request,** say that they passed on its last commit.
+- **Before opening a pull request, and again on its last commit,** on a fresh clone of the commit:
+
+  ```powershell
+  cargo xtask ci
+  ```
+
+  It checks the commit, not the working tree, so commit first. Paste its `summary.md`, from `target/ci/runs/`, into the pull request's description. A pull request is merged only with a passing summary for its head commit.
 
 ## Releases
 
-Only with the owner's word, at each step: the owner tags the commit `v<version>`, the workspace's version in `Cargo.toml`, and makes the GitHub release. Its assets are the ones ADR-0003 names: `tetera2-simulator-<version>-x86_64-pc-windows-msvc.zip`, holding `tetera2-simulator.exe`, and `SHA256SUMS`. D0.2's `cargo xtask release` builds them.
+[ADR-0006](https://github.com/lucaswewa/tetera2/blob/main/docs/adr/0006-local-ci-and-releases.md). Only with the owner's word, at each step:
+
+1. The owner tags the commit `v<version>`, the workspace's version in `Cargo.toml`.
+2. Build and check the release on a fresh clone of the tag:
+
+   ```powershell
+   cargo xtask release v0.1.0
+   ```
+
+   Its deliverables go to `dist/v0.1.0/`, and its summary to `target/ci/runs/`. They are the assets [ADR-0003](https://github.com/lucaswewa/tetera2/blob/main/docs/adr/0003-repositories-pins-and-deliverables.md) names: `tetera2-simulator-<version>-x86_64-pc-windows-msvc.zip`, holding `tetera2-simulator.exe`, and `SHA256SUMS`.
+3. The owner pushes the tag and makes the GitHub release from those files, with the summary as its notes.

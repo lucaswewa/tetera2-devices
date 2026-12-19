@@ -1,5 +1,5 @@
 # cargo-deny's checks: licences, advisories, sources. tetera2's list and rules (tetera2's ADR-0003,
-# decision 9); `cargo xtask gate` and `cargo xtask ci` run them from D0.2 (tetera2's ADR-0006).
+# decision 9); `cargo xtask gate` and `cargo xtask ci` run them (tetera2's ADR-0006).
 
 [graph]
 # The device servers ship for Windows alone (CLAUDE.md), so only Windows' dependencies count.
