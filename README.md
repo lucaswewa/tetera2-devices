@@ -62,4 +62,4 @@ Each `POST` answers with an invocation; `GET /action_invocations/<id>` follows i
 
 ## Status
 
-The simulator serves a stage and a camera, and starts as the core does; the checks and releases run as tetera2's do. Its token file isn't required of clients yet. Next in the plan: release 0.1.0, for tetera2 to pin (D1.3).
+0.1.0 is the first release, for tetera2 to pin; [CHANGELOG.md](CHANGELOG.md) says what each release holds. The simulator serves a stage and a camera, and starts as the core does; the checks and releases run as tetera2's do. Its token file isn't required of clients yet. Next in the plan: milestone 6, live devices.
