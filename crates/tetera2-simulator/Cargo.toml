@@ -1,0 +1,11 @@
+[package]
+name = "tetera2-simulator"
+description = "A simulated camera and stage, served as teta-wot Things, for development and tetera2's end-to-end tests."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
