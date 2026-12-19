@@ -43,6 +43,23 @@ Windows 11 on x86_64 only (CLAUDE.md). Cloned beside tetera2's other repositorie
 | `cargo xtask ci` | CI, on this machine ([ADR-0006](https://github.com/lucaswewa/tetera2/blob/main/docs/adr/0006-local-ci-and-releases.md)): every check, on a fresh clone of the last commit. Its summary, in `target/ci/runs/`, goes in the pull request |
 | `cargo xtask release v0.1.0` | a release, on this machine: `ci`'s checks on a fresh clone of the tag, then each server's zip and `SHA256SUMS`, into `dist/v0.1.0/`, for the owner to publish |
 
+## The simulator
+
+| Thing | Properties | Actions |
+|---|---|---|
+| `stage` | `position`, `moving`, `limits` (x ±50 mm, y ±37.5 mm, z ±5 mm), `speed` | `move_to`, `home`, `halt`. A move takes the time a stage would, updating `position` as it goes; it ends where the stage is when it is cancelled or halted, or another move starts. A position past the limits is refused |
+| `camera` | `sensor` (640 × 480, 16 bits), `exposure`, `gain`, `roi`, `seed`, `frames` | `snap`: exposes, then returns the region of interest as a 16-bit greyscale PNG. The n-th frame after `seed` is set is the same on every run |
+
+The stage's action is `halt`, not `stop`: teta-wot v0.2.0 can't make an action named `stop`.
+
+```powershell
+curl.exe -X POST http://127.0.0.1:8401/stage/move_to -H "content-type: application/json" -d '{\"x\": 2000}'
+curl.exe http://127.0.0.1:8401/stage/position
+curl.exe -X POST http://127.0.0.1:8401/camera/snap
+```
+
+Each `POST` answers with an invocation; `GET /action_invocations/<id>` follows it, `DELETE` cancels it, and `/action_invocations/<id>/output` is a snap's PNG.
+
 ## Status
 
-The simulator starts as the core does, with no Things yet, and the checks and releases run as tetera2's do. Its token file isn't required of clients yet. Next in the plan: the simulated camera and stage (D1.2), and release 0.1.0, for tetera2 to pin (D1.3).
+The simulator serves a stage and a camera, and starts as the core does; the checks and releases run as tetera2's do. Its token file isn't required of clients yet. Next in the plan: release 0.1.0, for tetera2 to pin (D1.3).

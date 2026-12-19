@@ -1,5 +1,6 @@
 //! The simulator started as tetera2 starts it: `--managed`, its ready line read, its port
-//! answering, its token file read, and stopped by closing its stdin. And `--listen`.
+//! answering, its token file read, and stopped by closing its stdin. And `--listen`, serving the
+//! stage and the camera.
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpStream;
@@ -51,15 +52,15 @@ fn ended(child: &mut Child, within: Duration) -> Option<ExitStatus> {
     }
 }
 
-/// The status line of a `GET` of teta-wot's discovery document, on 127.0.0.1:`port`.
-fn get_well_known(port: u16) -> String {
+/// The status line of a `GET` of `path` on 127.0.0.1:`port`.
+fn get(port: u16, path: &str) -> String {
     let mut stream = TcpStream::connect(("127.0.0.1", port)).expect("the port answers");
     stream
         .set_read_timeout(Some(Duration::from_secs(10)))
         .unwrap();
     write!(
         stream,
-        "GET /.well-known/wot HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n"
+        "GET {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n"
     )
     .unwrap();
     let mut response = String::new();
@@ -96,7 +97,7 @@ fn managed_it_says_it_is_ready_answers_and_stops_when_stdin_closes() {
     let secret = std::fs::read_to_string(&token).expect("the token file is readable");
     assert_eq!(secret.trim().len(), 64, "{secret}");
 
-    assert_eq!(get_well_known(port), "HTTP/1.1 200 OK");
+    assert_eq!(get(port, "/.well-known/wot"), "HTTP/1.1 200 OK");
 
     drop(child.stdin.take());
     let status = ended(&mut child, STOPS_WITHIN);
@@ -114,7 +115,9 @@ fn listening_it_says_where_on_stderr_and_answers() {
     let mut child = start(&["--listen", "127.0.0.1:0"]);
     let line = first_line(child.stderr.take().unwrap(), READY_WITHIN);
     let port = served_port(&line).unwrap_or_else(|| panic!("where it serves: {line}"));
-    assert_eq!(get_well_known(port), "HTTP/1.1 200 OK");
+    for path in ["/.well-known/wot", "/stage/position", "/camera/sensor"] {
+        assert_eq!(get(port, path), "HTTP/1.1 200 OK", "{path}");
+    }
     // Only Ctrl-C stops a listening server, which a test can't send it.
     child.kill().unwrap();
     child.wait().unwrap();
