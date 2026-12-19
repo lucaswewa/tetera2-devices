@@ -8,10 +8,18 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
+# teta-wot's derives write `::anyhow`, `::schemars`, `::serde` and `::serde_json` paths.
+anyhow.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+teta-wot.workspace = true
 tetera2-device = { path = "../tetera2-device" }
+tokio.workspace = true
 
 [dev-dependencies]
-serde_json.workspace = true
+teta-wot = { workspace = true, features = ["testing"] }
+tokio = { workspace = true, features = ["test-util"] }
 
 [lints]
 workspace = true
