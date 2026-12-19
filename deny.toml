@@ -9,7 +9,24 @@ all-features = true
 
 [advisories]
 # Each ignored advisory needs the owner's word, and its reason beside it.
-ignore = []
+ignore = [
+    # serde_json before 1.0.157, three advisories, all fixed by 1.0.157, released on
+    # 2026-12-07: the two-week rule (CLAUDE.md, Dependencies) holds the lock at 1.0.154 until
+    # 2026-12-21, when serde_json is bumped and the three entries dropped, as in tetera2. The
+    # owner approved the three ignores on 2026-12-18. teta-wot parses JSON request bodies only
+    # for a Thing's properties and actions, and until D1.2 the servers have no Things.
+    # - A `RawValue` deserialized from a `Map` can hold what isn't one JSON value.
+    { id = "RUSTSEC-2026-0649", reason = "serde_json RawValue from a Map; no Things parse JSON yet; until 1.0.157 is two weeks old, 2026-12-21" },
+    # - Deeply nested JSON can overflow the stack as a `Value` is parsed: a denial of service.
+    { id = "RUSTSEC-2026-0650", reason = "serde_json Value nesting past its limit; no Things parse JSON yet; until 1.0.157 is two weeks old, 2026-12-21" },
+    # - JSON text deserialized into a map with `bool` keys, a key beginning with a character
+    #   beyond ASCII, makes an error message that isn't UTF-8: undefined behaviour.
+    { id = "RUSTSEC-2026-0659", reason = "serde_json bool map keys from JSON text; no such map here; until 1.0.157 is two weeks old, 2026-12-21" },
+    # chrono is unmaintained, and no version fixes that. teta-wot-core depends on it, for
+    # timestamps; teta-wot could drop it later. Not a vulnerability. The owner approved the
+    # ignore on 2026-12-18.
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, through teta-wot-core; no fixed version; not a vulnerability" },
+]
 
 [licenses]
 # Permissive licences. Anything else goes to the owner, and is added under `exceptions` for
@@ -46,6 +63,6 @@ allow-wildcard-paths = true
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
-# teta-wot and tetera2-protocol join by git tag when a crate first needs them (tetera2's
-# ADR-0003, decision 9).
-allow-git = []
+# teta-wot by a release's tag (tetera2's ADR-0003, decision 9); tetera2-protocol joins it the
+# same way when a crate first needs it.
+allow-git = ["https://github.com/lucaswewa/teta-wot"]
